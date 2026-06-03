@@ -1,0 +1,33 @@
+---
+- name: Personalizar o nginx criado pelo Terraform
+  hosts: local
+  gather_facts: false
+
+  collections:
+    - community.docker
+
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    container_name: terraform-nginx
+    nginx_page_source: "{{ playbook_dir }}/files/index.html"
+    nginx_page_target: /usr/share/nginx/html/index.html
+
+  tasks:
+    - name: Copiar a pagina customizada para o container
+      community.docker.docker_container_copy_into:
+        container: "{{ container_name }}"
+        path: "{{ nginx_page_source }}"
+        container_path: "{{ nginx_page_target }}"
+
+    - name: Confirmar o conteudo aplicado no container
+      community.docker.docker_container_exec:
+        container: "{{ container_name }}"
+        argv:
+          - /bin/sh
+          - -c
+          - "cat {{ nginx_page_target }}"
+      register: nginx_page
+
+    - name: Mostrar a saida do container
+      ansible.builtin.debug:
+        var: nginx_page.stdout

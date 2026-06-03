@@ -115,6 +115,38 @@ Confirme com:
 yes
 ```
 
+## Usando Ansible
+
+O Ansible entra depois do `terraform apply` para trocar a pagina padrao do `nginx` por uma pagina do proprio projeto.
+
+Os arquivos criados ficam em `ansible/`:
+
+- `ansible/inventory.ini`
+- `ansible/site.yml`
+- `ansible/requirements.yml`
+- `ansible/files/index.html`
+
+Como o Ansible nao roda nativamente no Windows como control node, execute os comandos em WSL ou em uma maquina Linux.
+
+Instale a collection usada pelo playbook:
+
+```powershell
+cd ansible
+ansible-galaxy collection install -r requirements.yml
+```
+
+Depois rode o playbook:
+
+```powershell
+ansible-playbook -i inventory.ini site.yml
+```
+
+Se voce alterar o nome do container no Terraform, passe o mesmo valor para o Ansible:
+
+```powershell
+ansible-playbook -i inventory.ini site.yml -e "container_name=meu-nginx"
+```
+
 ## Observacoes
 
 Este exemplo cria um container Docker, nao uma maquina virtual completa.
